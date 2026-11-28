@@ -1,0 +1,25 @@
+name: Build P10 Addon v2
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o P10Addonv2.zip -d src_unzipped
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.1"
+      - run: gradle build --no-daemon --stacktrace
+        working-directory: src_unzipped
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p10addonv2-jar
+          path: |
+            src_unzipped/build/libs/*.jar
+            !src_unzipped/build/libs/*-sources.jar
